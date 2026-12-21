@@ -10,6 +10,7 @@ Telegram alerts for open appointment slots in the Blumenau public health system 
 | Path            | What              | Stack     |
 | --------------- | ----------------- | --------- |
 | `apps/worker`   | Backend Worker    | .NET      |
+| `infra`         | Infrastructure    | Terraform |
 | `docs/adr`      | Decision records  | Markdown  |
 | `docs/runbooks` | Manual procedures | Markdown  |
 
@@ -28,6 +29,7 @@ Telegram alerts for open appointment slots in the Blumenau public health system 
 
 ## Do not
 
+- Run `terraform apply`, `destroy` or `import`. Terraform is applied locally by a human.
 - Push directly to `main`, force-push, or rewrite history.
 - Edit workflows in `.github/workflows` unless the task is about CI/CD.
 - Edit accepted ADRs. Supersede them with a new ADR instead.
@@ -38,6 +40,6 @@ Run the checks in the README of each area you changed.
 
 ## Conventions
 
-- Commits: [Conventional Commits](https://www.conventionalcommits.org) with the area as scope, e.g. `docs(api): update readme`.
+- Commits: [Conventional Commits](https://www.conventionalcommits.org) with the area as scope, e.g. `docs(worker): update readme`.
 - Branches: `<type>/<short-description>`, e.g. `docs/update-readme`.
 - Docs: update the relevant README when behavior, commands or configuration change.

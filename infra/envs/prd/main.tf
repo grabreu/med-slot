@@ -1,0 +1,63 @@
+resource "azurerm_resource_group" "app" {
+  name     = "rg-${var.workload}-${local.suffix}"
+  location = var.location
+
+  tags = local.tags
+}
+
+resource "azurerm_container_app_job" "worker" {
+  name                         = "caj-${var.workload}-worker-${local.suffix}"
+  location                     = azurerm_resource_group.app.location
+  resource_group_name          = azurerm_resource_group.app.name
+  container_app_environment_id = data.azurerm_container_app_environment.cloud.id
+
+  workload_profile_name      = "Consumption"
+  replica_timeout_in_seconds = 240
+  replica_retry_limit        = 0
+
+  schedule_trigger_config {
+    cron_expression          = "*/5 * * * *"
+    parallelism              = 1
+    replica_completion_count = 1
+  }
+
+  template {
+    container {
+      name   = "worker"
+      image  = "ghcr.io/grabreu/med-slot-worker:f17004e006b27b9d4f66ae6e8760bc3265640c3e"
+      cpu    = 0.25
+      memory = "0.5Gi"
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [template[0].container[0].image]
+  }
+
+  tags = local.tags
+}
+
+resource "azurerm_user_assigned_identity" "cd" {
+  name                = "id-${var.workload}-cd-${local.suffix}"
+  resource_group_name = azurerm_resource_group.app.name
+  location            = azurerm_resource_group.app.location
+
+  tags = local.tags
+}
+
+resource "azurerm_federated_identity_credential" "cd" {
+  name                      = "github-prd"
+  user_assigned_identity_id = azurerm_user_assigned_identity.cd.id
+
+  issuer   = "https://token.actions.githubusercontent.com"
+  audience = ["api://AzureADTokenExchange"]
+  subject  = "repo:grabreu@314079170/med-slot@1505752237:environment:prd"
+}
+
+resource "azurerm_role_assignment" "cd_app" {
+  principal_id   = azurerm_user_assigned_identity.cd.principal_id
+  principal_type = "ServicePrincipal"
+
+  role_definition_name = "Container Apps Jobs Contributor"
+  scope                = azurerm_container_app_job.worker.id
+}

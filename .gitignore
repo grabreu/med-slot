@@ -28,3 +28,10 @@ bin/
 obj/
 *.user
 TestResults/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
