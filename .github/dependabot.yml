@@ -13,3 +13,17 @@ updates:
         update-types:
           - "minor"
           - "patch"
+
+  - package-ecosystem: "nuget"
+    directory: "/apps/worker"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(worker)"
+    groups:
+      nuget:
+        update-types:
+          - "minor"
+          - "patch"

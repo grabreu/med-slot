@@ -1,0 +1,17 @@
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
+WORKDIR /src
+
+COPY global.json Directory.Build.props Directory.Packages.props ./
+COPY src/MedSlot.Worker/MedSlot.Worker.csproj src/MedSlot.Worker/
+RUN dotnet restore src/MedSlot.Worker
+
+COPY .editorconfig ./
+COPY src/ src/
+RUN dotnet publish src/MedSlot.Worker -c Release --no-restore -o /app
+
+FROM mcr.microsoft.com/dotnet/runtime:11.0
+WORKDIR /app
+COPY --from=build /app .
+
+USER $APP_UID
+ENTRYPOINT ["dotnet", "MedSlot.Worker.dll"]

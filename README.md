@@ -1,10 +1,26 @@
 # med-slot
 
+[![worker](https://github.com/grabreu/med-slot/actions/workflows/worker.yml/badge.svg?branch=main)](https://github.com/grabreu/med-slot/actions/workflows/worker.yml)
 [![License](https://img.shields.io/github/license/grabreu/med-slot)](LICENSE)
 
 Telegram alerts for open appointment slots in the Blumenau public health system (SUS).
 
 Docs: [`adr`](docs/adr), [`runbooks`](docs/runbooks).
+
+## Architecture
+
+Planned flow:
+
+```mermaid
+flowchart LR
+  worker[Scheduled<br/>worker] -->|checks for open slots| health[Public health<br/>system]
+  worker --> state[(Table Storage)]
+  worker -->|alert| telegram[Telegram]
+```
+
+| Component | Stack | Path                         |
+| --------- | ----- | ---------------------------- |
+| Worker    | .NET  | [`apps/worker`](apps/worker) |
 
 ## License
 
