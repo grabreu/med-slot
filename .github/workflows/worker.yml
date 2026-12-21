@@ -1,0 +1,44 @@
+name: Worker Pipeline
+
+on:
+  pull_request:
+    paths:
+      - "apps/worker/**"
+      - "!apps/worker/**/*.md"
+      - ".github/workflows/worker.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "apps/worker/**"
+      - "!apps/worker/**/*.md"
+      - ".github/workflows/worker.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build
+
+    uses: grabreu/workflows/.github/workflows/dotnet-build.yml@c5c36fea3fdd49d466f94c2d25cc41f5de6f1080
+    with:
+      working-directory: apps/worker
+
+  push-image:
+    name: Push image
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    permissions:
+      contents: read
+      packages: write
+
+    uses: grabreu/workflows/.github/workflows/ghcr-push.yml@c5c36fea3fdd49d466f94c2d25cc41f5de6f1080
+    with:
+      working-directory: apps/worker
+      image: ghcr.io/grabreu/med-slot-worker:${{ github.sha }}

@@ -9,6 +9,7 @@ Telegram alerts for open appointment slots in the Blumenau public health system 
 
 | Path            | What              | Stack     |
 | --------------- | ----------------- | --------- |
+| `apps/worker`   | Backend Worker    | .NET      |
 | `docs/adr`      | Decision records  | Markdown  |
 | `docs/runbooks` | Manual procedures | Markdown  |
 

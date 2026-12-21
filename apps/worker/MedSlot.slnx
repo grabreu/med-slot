@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/MedSlot.Worker/MedSlot.Worker.csproj" Id="bcb2440c-0223-43c6-a74c-9ebb26a64306" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MedSlot.Worker.Tests/MedSlot.Worker.Tests.csproj" Id="643a520c-edc0-411f-84f5-609b6e1b40be" />
+  </Folder>
+</Solution>
