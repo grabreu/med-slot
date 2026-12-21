@@ -31,4 +31,4 @@ dotnet outdated -u -vl Major
 
 ## Deploy
 
-A merge to `main` publishes the image to GHCR.
+A merge to `main` publishes the image to GHCR and deploys it to `prd`.

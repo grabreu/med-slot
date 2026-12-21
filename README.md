@@ -10,14 +10,18 @@ Docs: [`adr`](docs/adr), [`runbooks`](docs/runbooks).
 
 ## Architecture
 
-Planned flow:
-
 ```mermaid
 flowchart LR
-  worker[Scheduled<br/>worker] -->|checks for open slots| health[Public health<br/>system]
-  worker --> state[(Table Storage)]
-  worker -->|alert| telegram[Telegram]
+  cron((Every 5 min)) --> worker[Worker<br/>.NET<br/>Azure Container Apps Job]
+  worker -.->|checks for open slots| health[Public health<br/>system]
+  worker -.-> state[(Table Storage)]
+  worker -.->|alert| telegram[Telegram]
+  ci[GitHub Actions] -->|image| ghcr[(GHCR)]
+  ghcr --> worker
+  ci -->|OIDC| worker
 ```
+
+Dashed lines are planned.
 
 | Component | Stack     | Path                         |
 | --------- | --------- | ---------------------------- |
