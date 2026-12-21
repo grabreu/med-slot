@@ -6,6 +6,7 @@ on:
       - "apps/worker/**"
       - "!apps/worker/**/*.md"
       - ".github/workflows/worker.yml"
+      - ".github/workflows/aca-job-deploy.yml"
   push:
     branches:
       - main
@@ -13,6 +14,7 @@ on:
       - "apps/worker/**"
       - "!apps/worker/**/*.md"
       - ".github/workflows/worker.yml"
+      - ".github/workflows/aca-job-deploy.yml"
   workflow_dispatch:
 
 permissions:
@@ -42,3 +44,20 @@ jobs:
     with:
       working-directory: apps/worker
       image: ghcr.io/grabreu/med-slot-worker:${{ github.sha }}
+
+  deploy-prd:
+    name: Deploy prd
+    needs: push-image
+    permissions:
+      id-token: write
+
+    uses: ./.github/workflows/aca-job-deploy.yml
+    with:
+      environment: prd
+      job-name: caj-med-slot-worker-prd-brs
+      resource-group: rg-med-slot-prd-brs
+      image: ghcr.io/grabreu/med-slot-worker:${{ github.sha }}
+    secrets:
+      AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
