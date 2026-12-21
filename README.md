@@ -1,7 +1,7 @@
 # med-slot
 
-[![worker](https://github.com/grabreu/med-slot/actions/workflows/worker.yml/badge.svg?branch=main)](https://github.com/grabreu/med-slot/actions/workflows/worker.yml)
-[![infra](https://github.com/grabreu/med-slot/actions/workflows/infra.yml/badge.svg?branch=main)](https://github.com/grabreu/med-slot/actions/workflows/infra.yml)
+[![Worker Pipeline](https://github.com/grabreu/med-slot/actions/workflows/worker.yml/badge.svg?branch=main)](https://github.com/grabreu/med-slot/actions/workflows/worker.yml)
+[![Infra Pipeline](https://github.com/grabreu/med-slot/actions/workflows/infra.yml/badge.svg?branch=main)](https://github.com/grabreu/med-slot/actions/workflows/infra.yml)
 [![License](https://img.shields.io/github/license/grabreu/med-slot)](LICENSE)
 
 Telegram alerts for open appointment slots in the Blumenau public health system (SUS).
