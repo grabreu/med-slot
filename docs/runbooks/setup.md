@@ -1,6 +1,6 @@
 # Set up the infrastructure
 
-> **Status:** draft
+> **Status:** tested on 2026-12-21
 
 Once, to take the project from nothing to a deployable worker. Follow the steps in order, from the repository root. Terraform does not set the deploy secrets.
 
