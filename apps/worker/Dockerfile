@@ -7,7 +7,7 @@ RUN dotnet restore src/MedSlot.Worker
 
 COPY .editorconfig ./
 COPY src/ src/
-RUN dotnet publish src/MedSlot.Worker -c Release --no-restore -o /app
+RUN dotnet publish src/MedSlot.Worker --configuration Release --no-restore --output /app
 
 FROM mcr.microsoft.com/dotnet/runtime:11.0
 WORKDIR /app

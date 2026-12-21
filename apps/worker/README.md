@@ -23,10 +23,10 @@ dotnet run --project src/MedSlot.Worker
 dotnet format --verify-no-changes
 dotnet build
 dotnet test
-docker build -t med-slot-worker .
+docker build --tag med-slot-worker .
 
 # update packages without major bumps
-dotnet outdated -u -vl Major
+dotnet outdated --upgrade --version-lock Major
 ```
 
 ## Deploy
