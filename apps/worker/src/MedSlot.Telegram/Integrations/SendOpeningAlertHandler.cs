@@ -1,20 +1,22 @@
 using Mediator;
-using MedSlot.Appointments.Contracts;
-using MedSlot.Appointments.Contracts.Events;
+using MedSlot.Monitoring.Contracts.Events;
 using Microsoft.Extensions.Logging;
 
 namespace MedSlot.Telegram.Integrations;
 
 public sealed partial class SendOpeningAlertHandler(ILogger<SendOpeningAlertHandler> logger)
-    : INotificationHandler<AppointmentsCheckedEvent>
+    : INotificationHandler<OpeningFoundEvent>
 {
-    public ValueTask Handle(AppointmentsCheckedEvent notification, CancellationToken cancellationToken)
+    public ValueTask Handle(OpeningFoundEvent notification, CancellationToken cancellationToken)
     {
-        LogAppointmentsChecked(notification.AccountId, notification.AppointmentType, notification.HasOpening);
+        LogOpeningFound(notification.SubscriberId);
 
         return ValueTask.CompletedTask;
     }
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Checked {AppointmentType} for {AccountId}, has opening: {HasOpening}")]
-    private partial void LogAppointmentsChecked(string accountId, AppointmentType appointmentType, bool hasOpening);
+    [LoggerMessage(
+        Level = LogLevel.Information,
+        Message = "Opening found for {SubscriberId}")]
+    private partial void LogOpeningFound(Guid subscriberId);
 }
+
