@@ -1,7 +1,6 @@
 using Mediator;
 using MedSlot.Appointments;
-using MedSlot.Appointments.Contracts;
-using MedSlot.Appointments.Contracts.Events;
+using MedSlot.Appointments.Features;
 using MedSlot.Telegram;
 using Serilog;
 
@@ -22,6 +21,5 @@ builder.Services.AddTelegramModule();
 using var host = builder.Build();
 await using var scope = host.Services.CreateAsyncScope();
 
-var publisher = scope.ServiceProvider.GetRequiredService<IPublisher>();
-
-await publisher.Publish(new AppointmentsCheckedEvent("account-1", AppointmentType.Medical, false));
+var sender = scope.ServiceProvider.GetRequiredService<ISender>();
+await sender.Send(new CheckAppointmentsCommand());
