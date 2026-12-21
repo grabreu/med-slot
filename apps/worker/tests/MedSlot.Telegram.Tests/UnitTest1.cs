@@ -1,4 +1,4 @@
-﻿namespace MedSlot.Telegram.Tests;
+namespace MedSlot.Telegram.Tests;
 
 public class UnitTest1
 {

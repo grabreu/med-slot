@@ -1,4 +1,4 @@
-﻿namespace MedSlot.Appointments.Tests;
+namespace MedSlot.Appointments.Tests;
 
 public class UnitTest1
 {
