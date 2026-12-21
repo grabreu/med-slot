@@ -1,12 +1,19 @@
 <Solution>
-  <Folder Name="/Solution Items/">
+  <Folder Name="/Appointments Module/">
+    <Project Path="src/MedSlot.Appointments.Contracts/MedSlot.Appointments.Contracts.csproj" Id="c9e5a5b6-41b7-4392-bec3-d9d291623507" />
+    <Project Path="src/MedSlot.Appointments/MedSlot.Appointments.csproj" Id="5102844d-c287-47ba-9cab-c50a5130b019" />
+    <Project Path="tests/MedSlot.Appointments.Tests/MedSlot.Appointments.Tests.csproj" Id="fe7cba2a-68e3-4cea-950c-1c0e946bec2f" />
+  </Folder>
+  <Folder Name="/Telegram Module/">
+    <Project Path="src/MedSlot.Telegram/MedSlot.Telegram.csproj" Id="ba0ef0ee-6234-465c-b447-ac48d9687b54" />
+    <Project Path="tests/MedSlot.Telegram.Tests/MedSlot.Telegram.Tests.csproj" Id="e4816b95-9218-4e86-9d1c-112c7321d57e" />
+  </Folder>
+  <Folder Name="/_Host/">
+    <Project Path="src/MedSlot.Worker/MedSlot.Worker.csproj" Id="bcb2440c-0223-43c6-a74c-9ebb26a64306" />
+    <Project Path="tests/MedSlot.Worker.Tests/MedSlot.Worker.Tests.csproj" Id="643a520c-edc0-411f-84f5-609b6e1b40be" />
+  </Folder>
+  <Folder Name="/__Solution Items/">
     <File Path="Directory.Build.props" />
     <File Path="Directory.Packages.props" />
-  </Folder>
-  <Folder Name="/src/">
-    <Project Path="src/MedSlot.Worker/MedSlot.Worker.csproj" Id="bcb2440c-0223-43c6-a74c-9ebb26a64306" />
-  </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests/MedSlot.Worker.Tests/MedSlot.Worker.Tests.csproj" Id="643a520c-edc0-411f-84f5-609b6e1b40be" />
   </Folder>
 </Solution>
