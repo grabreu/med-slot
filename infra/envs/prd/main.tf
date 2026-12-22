@@ -69,7 +69,7 @@ resource "azurerm_container_app_job" "worker" {
   }
 
   schedule_trigger_config {
-    cron_expression          = "*/5 * * * *"
+    cron_expression          = var.worker_cron
     parallelism              = 1
     replica_completion_count = 1
   }
