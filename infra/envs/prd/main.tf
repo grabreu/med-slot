@@ -5,6 +5,38 @@ resource "azurerm_resource_group" "app" {
   tags = local.tags
 }
 
+resource "azurerm_user_assigned_identity" "worker" {
+  name                = "id-${var.workload}-worker-${local.suffix}"
+  resource_group_name = azurerm_resource_group.app.name
+  location            = azurerm_resource_group.app.location
+
+  tags = local.tags
+}
+
+resource "azurerm_role_assignment" "worker_blumenau_sus_base_url" {
+  principal_id   = azurerm_user_assigned_identity.worker.principal_id
+  principal_type = "ServicePrincipal"
+
+  role_definition_name = "Key Vault Secrets User"
+  scope                = "${data.azurerm_key_vault.cloud.id}/secrets/${var.workload}-blumenau-sus-base-url"
+}
+
+resource "azurerm_role_assignment" "worker_blumenau_sus_client_id" {
+  principal_id   = azurerm_user_assigned_identity.worker.principal_id
+  principal_type = "ServicePrincipal"
+
+  role_definition_name = "Key Vault Secrets User"
+  scope                = "${data.azurerm_key_vault.cloud.id}/secrets/${var.workload}-blumenau-sus-client-id"
+}
+
+resource "azurerm_role_assignment" "worker_blumenau_sus_email_domain" {
+  principal_id   = azurerm_user_assigned_identity.worker.principal_id
+  principal_type = "ServicePrincipal"
+
+  role_definition_name = "Key Vault Secrets User"
+  scope                = "${data.azurerm_key_vault.cloud.id}/secrets/${var.workload}-blumenau-sus-email-domain"
+}
+
 resource "azurerm_container_app_job" "worker" {
   name                         = "caj-${var.workload}-worker-${local.suffix}"
   location                     = azurerm_resource_group.app.location
@@ -15,10 +47,33 @@ resource "azurerm_container_app_job" "worker" {
   replica_timeout_in_seconds = 240
   replica_retry_limit        = 0
 
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.worker.id]
+  }
+
   schedule_trigger_config {
     cron_expression          = "*/5 * * * *"
     parallelism              = 1
     replica_completion_count = 1
+  }
+
+  secret {
+    name                = "blumenau-sus-base-url"
+    key_vault_secret_id = "${data.azurerm_key_vault.cloud.vault_uri}secrets/${var.workload}-blumenau-sus-base-url"
+    identity            = azurerm_user_assigned_identity.worker.id
+  }
+
+  secret {
+    name                = "blumenau-sus-client-id"
+    key_vault_secret_id = "${data.azurerm_key_vault.cloud.vault_uri}secrets/${var.workload}-blumenau-sus-client-id"
+    identity            = azurerm_user_assigned_identity.worker.id
+  }
+
+  secret {
+    name                = "blumenau-sus-email-domain"
+    key_vault_secret_id = "${data.azurerm_key_vault.cloud.vault_uri}secrets/${var.workload}-blumenau-sus-email-domain"
+    identity            = azurerm_user_assigned_identity.worker.id
   }
 
   template {
@@ -27,6 +82,21 @@ resource "azurerm_container_app_job" "worker" {
       image  = "ghcr.io/grabreu/med-slot-worker:f17004e006b27b9d4f66ae6e8760bc3265640c3e"
       cpu    = 0.25
       memory = "0.5Gi"
+
+      env {
+        name        = "BlumenauSus__BaseUrl"
+        secret_name = "blumenau-sus-base-url"
+      }
+
+      env {
+        name        = "BlumenauSus__ClientId"
+        secret_name = "blumenau-sus-client-id"
+      }
+
+      env {
+        name        = "BlumenauSus__EmailDomain"
+        secret_name = "blumenau-sus-email-domain"
+      }
     }
   }
 
@@ -35,6 +105,12 @@ resource "azurerm_container_app_job" "worker" {
   }
 
   tags = local.tags
+
+  depends_on = [
+    azurerm_role_assignment.worker_blumenau_sus_base_url,
+    azurerm_role_assignment.worker_blumenau_sus_client_id,
+    azurerm_role_assignment.worker_blumenau_sus_email_domain,
+  ]
 }
 
 resource "azurerm_user_assigned_identity" "cd" {
