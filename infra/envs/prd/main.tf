@@ -153,6 +153,36 @@ resource "azurerm_container_app_job" "worker" {
   ]
 }
 
+resource "azurerm_monitor_scheduled_query_rules_alert_v2" "worker_failures" {
+  name                = "alert-${var.workload}-worker-failures-${local.suffix}"
+  location            = azurerm_resource_group.app.location
+  resource_group_name = azurerm_resource_group.app.name
+  description         = "The worker job failed at least 3 times in the last hour."
+
+  scopes                  = [data.azurerm_log_analytics_workspace.cloud.id]
+  severity                = 2
+  evaluation_frequency    = "PT15M"
+  window_duration         = "PT1H"
+  auto_mitigation_enabled = true
+
+  criteria {
+    query                   = <<-KQL
+      ContainerAppSystemLogs_CL
+      | where JobName_s == "${azurerm_container_app_job.worker.name}"
+      | where Reason_s == "BackoffLimitExceeded"
+    KQL
+    time_aggregation_method = "Count"
+    operator                = "GreaterThanOrEqual"
+    threshold               = 3
+  }
+
+  action {
+    action_groups = [data.azurerm_monitor_action_group.cloud.id]
+  }
+
+  tags = local.tags
+}
+
 resource "azurerm_user_assigned_identity" "cd" {
   name                = "id-${var.workload}-cd-${local.suffix}"
   resource_group_name = azurerm_resource_group.app.name
