@@ -20,6 +20,8 @@ builder.Services.AddTelegramModule();
 
 using var host = builder.Build();
 
+await host.StartAsync();
+
 var cancellationToken = host.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping;
 
 using var scope = host.Services.CreateScope();
@@ -30,3 +32,5 @@ if (result.IsError)
 {
     Environment.ExitCode = 1;
 }
+
+await host.StopAsync();
