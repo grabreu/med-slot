@@ -8,12 +8,27 @@ Once, to take the project from nothing to a deployable worker. Follow the steps 
 
 ### Before the first apply
 
-1. Create the secrets the worker reads, in the shared Key Vault. End the base URL with `/`.
+1. Create the secrets the worker reads, in the shared Key Vault. End the base URL with `/`. The subscribers come from a JSON file kept outside the repository.
 
    ```powershell
+   az keyvault secret set --vault-name kv-grabreu-prd-brs --name med-slot-subscribers --file (Read-Host 'Path to the JSON file') --output none
    az keyvault secret set --vault-name kv-grabreu-prd-brs --name med-slot-blumenau-sus-base-url --value (Read-Host 'Base URL') --output none
    az keyvault secret set --vault-name kv-grabreu-prd-brs --name med-slot-blumenau-sus-client-id --value (Read-Host 'Client id') --output none
    az keyvault secret set --vault-name kv-grabreu-prd-brs --name med-slot-blumenau-sus-email-domain --value (Read-Host 'E-mail domain') --output none
+   ```
+
+   The subscribers file has one object per person. Property names are case-sensitive. Delete the file afterwards.
+
+   ```json
+   [
+     {
+       "Id": "00000000-0000-0000-0000-000000000001",
+       "TelegramChatId": 123456789,
+       "Cpf": "00000000000",
+       "BirthDate": "2000-01-31",
+       "IsActive": true
+     }
+   ]
    ```
 
 2. Apply Terraform (see Run in [`infra/README.md`](../../infra/README.md)).
