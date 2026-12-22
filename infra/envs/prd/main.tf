@@ -53,6 +53,34 @@ resource "azurerm_role_assignment" "worker_telegram_bot_token" {
   scope                = "${data.azurerm_key_vault.cloud.id}/secrets/${var.workload}-telegram-bot-token"
 }
 
+resource "azurerm_storage_account" "app" {
+  name                = "st${replace(var.workload, "-", "")}${var.env}${var.location_short}"
+  resource_group_name = azurerm_resource_group.app.name
+  location            = azurerm_resource_group.app.location
+
+  account_tier             = "Standard"
+  account_replication_type = "LRS"
+
+  min_tls_version                 = "TLS1_2"
+  shared_access_key_enabled       = false
+  allow_nested_items_to_be_public = false
+
+  tags = local.tags
+}
+
+resource "azurerm_storage_table" "sent_alerts" {
+  name               = "sentalerts"
+  storage_account_id = azurerm_storage_account.app.id
+}
+
+resource "azurerm_role_assignment" "worker_sent_alerts" {
+  principal_id   = azurerm_user_assigned_identity.worker.principal_id
+  principal_type = "ServicePrincipal"
+
+  role_definition_name = "Storage Table Data Contributor"
+  scope                = azurerm_storage_table.sent_alerts.resource_manager_id
+}
+
 resource "azurerm_container_app_job" "worker" {
   name                         = "caj-${var.workload}-worker-${local.suffix}"
   location                     = azurerm_resource_group.app.location
@@ -135,6 +163,21 @@ resource "azurerm_container_app_job" "worker" {
         name        = "Telegram__BotToken"
         secret_name = "telegram-bot-token"
       }
+
+      env {
+        name  = "AZURE_CLIENT_ID"
+        value = azurerm_user_assigned_identity.worker.client_id
+      }
+
+      env {
+        name  = "SentAlerts__TableServiceUri"
+        value = azurerm_storage_account.app.primary_table_endpoint
+      }
+
+      env {
+        name  = "SentAlerts__TableName"
+        value = azurerm_storage_table.sent_alerts.name
+      }
     }
   }
 
@@ -150,6 +193,7 @@ resource "azurerm_container_app_job" "worker" {
     azurerm_role_assignment.worker_blumenau_sus_client_id,
     azurerm_role_assignment.worker_blumenau_sus_email_domain,
     azurerm_role_assignment.worker_telegram_bot_token,
+    azurerm_role_assignment.worker_sent_alerts,
   ]
 }
 
