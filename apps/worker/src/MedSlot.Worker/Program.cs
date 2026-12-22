@@ -1,7 +1,6 @@
 using Mediator;
-using MedSlot.Monitoring;
 using MedSlot.Monitoring.Features;
-using MedSlot.Telegram;
+using MedSlot.Worker;
 using Serilog;
 
 var builder = Host.CreateApplicationBuilder(args);
@@ -10,13 +9,7 @@ builder.Services.AddSerilog((services, logger) => logger
     .ReadFrom.Configuration(builder.Configuration)
     .ReadFrom.Services(services));
 
-builder.Services.AddMediator(options =>
-{
-    options.ServiceLifetime = ServiceLifetime.Scoped;
-});
-
-builder.Services.AddMonitoringModule();
-builder.Services.AddTelegramModule();
+builder.Services.AddWorker();
 
 using var host = builder.Build();
 
