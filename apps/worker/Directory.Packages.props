@@ -4,6 +4,8 @@
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   <ItemGroup>
+    <PackageVersion Include="Azure.Data.Tables" Version="12.13.0" />
+    <PackageVersion Include="Azure.Identity" Version="1.21.0" />
     <PackageVersion Include="Desfecho" Version="2.1.0" />
     <PackageVersion Include="Mediator.Abstractions" Version="3.0.2" />
     <PackageVersion Include="Mediator.SourceGenerator" Version="3.0.2" />
@@ -16,6 +18,7 @@
     <PackageVersion Include="Serilog.Settings.Configuration" Version="11.0.1" />
     <PackageVersion Include="Serilog.Sinks.Console" Version="6.1.2" />
     <PackageVersion Include="Shouldly" Version="4.3.0" />
+    <PackageVersion Include="Testcontainers.Azurite" Version="4.17.0" />
     <PackageVersion Include="WireMock.Net" Version="2.38.0" />
     <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.4" />
   </ItemGroup>

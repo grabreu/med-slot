@@ -1,9 +1,13 @@
 using System.Text.Json;
+using Azure.Data.Tables;
+using Azure.Identity;
 using MedSlot.Monitoring.Schedule;
 using MedSlot.Monitoring.Schedule.Blumenau;
+using MedSlot.Monitoring.SentAlerts;
 using MedSlot.Monitoring.Subscribers;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
 namespace MedSlot.Monitoring;
@@ -14,6 +18,7 @@ public static class MonitoringModule
     {
         services.AddSubscribers();
         services.AddSus();
+        services.AddSentAlerts();
 
         return services;
     }
@@ -54,5 +59,19 @@ public static class MonitoringModule
                 options.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(60);
                 options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(90);
             });
+    }
+
+    private static void AddSentAlerts(this IServiceCollection services)
+    {
+        services.AddSingleton<ISentAlertStore>(sp =>
+        {
+            var connectionString = sp.GetRequiredService<IConfiguration>().GetConnectionString("Storage")!;
+
+            var table = sp.GetRequiredService<IHostEnvironment>().IsDevelopment()
+                ? new TableClient(connectionString, TableSentAlertStore.TableName)
+                : new TableClient(new Uri(connectionString), TableSentAlertStore.TableName, new DefaultAzureCredential());
+
+            return new TableSentAlertStore(table);
+        });
     }
 }
