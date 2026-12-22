@@ -2,7 +2,7 @@
 
 > **Status:** tested on 2026-12-22
 
-Once, to take the project from nothing to a deployable worker. Follow the steps in order, from the repository root. Terraform does not set the deploy secrets.
+Once, to take the project from nothing to a deployable worker. Follow the steps in order, from the repository root. Terraform does not set the deploy secrets or create the SonarQube Cloud project.
 
 ## Steps
 
@@ -44,4 +44,17 @@ Once, to take the project from nothing to a deployable worker. Follow the steps 
    gh secret set AZURE_CLIENT_ID --env prd --body (az identity show --name id-med-slot-cd-prd-brs --resource-group rg-med-slot-prd-brs --query clientId --output tsv)
    gh secret set AZURE_TENANT_ID --env prd --body (az account show --query tenantId --output tsv)
    gh secret set AZURE_SUBSCRIPTION_ID --env prd --body (az account show --query id --output tsv)
+   ```
+
+### SonarQube Cloud
+
+The worker build sends its analysis there and fails without the token.
+
+5. In [SonarQube Cloud](https://sonarcloud.io), in the `grabreu` organization, create the project from the repository as a monorepo, with the key `grabreu_med-slot_worker`. Under **Administration**, **Analysis Method**, turn **Automatic Analysis** off.
+
+6. Under **My Account**, **Security**, generate a token, then set it in the repository for GitHub Actions and for Dependabot (each command asks for the value):
+
+   ```powershell
+   gh secret set SONAR_TOKEN -R grabreu/med-slot
+   gh secret set SONAR_TOKEN -R grabreu/med-slot -a dependabot
    ```
