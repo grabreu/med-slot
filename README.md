@@ -1,4 +1,4 @@
-# med-slot
+# Med Slot
 
 [![Worker Pipeline](https://github.com/grabreu/med-slot/actions/workflows/worker.yml/badge.svg?branch=main)](https://github.com/grabreu/med-slot/actions/workflows/worker.yml)
 [![Infra Pipeline](https://github.com/grabreu/med-slot/actions/workflows/infra.yml/badge.svg?branch=main)](https://github.com/grabreu/med-slot/actions/workflows/infra.yml)

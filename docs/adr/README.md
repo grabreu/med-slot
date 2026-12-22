@@ -5,3 +5,6 @@ Accepted ADRs are not edited; supersede them with a new one.
 
 | ADR | Title | Status |
 | --- | ----- | ------ |
+| [0001](0001-subscribers-in-key-vault.md) | Subscribers in Key Vault | accepted |
+| [0002](0002-telegram-for-alerts.md) | Telegram for alerts | accepted |
+| [0003](0003-scheduled-container-apps-job.md) | Scheduled Container Apps Job | accepted |
