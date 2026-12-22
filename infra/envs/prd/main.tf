@@ -78,7 +78,7 @@ resource "azurerm_role_assignment" "worker_sent_alerts" {
   principal_type = "ServicePrincipal"
 
   role_definition_name = "Storage Table Data Contributor"
-  scope                = azurerm_storage_table.sent_alerts.resource_manager_id
+  scope                = azurerm_storage_table.sent_alerts.id
 }
 
 resource "azurerm_container_app_job" "worker" {
@@ -170,13 +170,8 @@ resource "azurerm_container_app_job" "worker" {
       }
 
       env {
-        name  = "SentAlerts__TableServiceUri"
+        name  = "ConnectionStrings__Storage"
         value = azurerm_storage_account.app.primary_table_endpoint
-      }
-
-      env {
-        name  = "SentAlerts__TableName"
-        value = azurerm_storage_table.sent_alerts.name
       }
     }
   }
