@@ -26,9 +26,13 @@ jobs:
   build:
     name: Build
 
-    uses: grabreu/workflows/.github/workflows/dotnet-build.yml@c5c36fea3fdd49d466f94c2d25cc41f5de6f1080
+    uses: grabreu/workflows/.github/workflows/dotnet-build-sonar.yml@3bed9a375029af98c0ce89eee591a429dfbde30b
     with:
       working-directory: apps/worker
+      organization: grabreu
+      project-key: grabreu_med-slot_worker
+    secrets:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
   push-image:
     name: Push image
