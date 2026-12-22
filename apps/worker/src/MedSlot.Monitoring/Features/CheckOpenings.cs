@@ -22,6 +22,7 @@ public sealed partial class CheckOpeningsHandler(
 
         LogActiveSubscribersFound(activeSubscribers.Count);
 
+        var alerted = 0;
         var failed = 0;
 
         foreach (var subscriber in activeSubscribers)
@@ -31,6 +32,7 @@ public sealed partial class CheckOpeningsHandler(
                 if (await schedule.HasOpeningAsync(subscriber.Cpf, subscriber.BirthDate, cancellationToken))
                 {
                     await publisher.Publish(new OpeningFoundEvent(subscriber.Id, subscriber.TelegramChatId), cancellationToken);
+                    alerted++;
                 }
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
@@ -39,6 +41,8 @@ public sealed partial class CheckOpeningsHandler(
                 failed++;
             }
         }
+
+        LogCheckFinished(activeSubscribers.Count, alerted, failed);
 
         if (failed > 0)
         {
@@ -50,6 +54,9 @@ public sealed partial class CheckOpeningsHandler(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Found {Count} active subscribers")]
     private partial void LogActiveSubscribersFound(int count);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Checked {Checked} subscribers: {Alerted} alerted, {Failed} failed")]
+    private partial void LogCheckFinished(int @checked, int alerted, int failed);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Failed to check {SubscriberId}")]
     private partial void LogCheckFailed(Exception exception, Guid subscriberId);
