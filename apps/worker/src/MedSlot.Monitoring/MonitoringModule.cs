@@ -47,6 +47,12 @@ public static class MonitoringModule
                 var options = sp.GetRequiredService<IOptions<BlumenauSusOptions>>().Value;
                 http.BaseAddress = new Uri(options.BaseUrl);
             })
-            .ConfigurePrimaryHttpMessageHandler(_ => new HttpClientHandler { UseCookies = false });
+            .ConfigurePrimaryHttpMessageHandler(_ => new HttpClientHandler { UseCookies = false })
+            .AddStandardResilienceHandler(options =>
+            {
+                options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(30);
+                options.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(60);
+                options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(90);
+            });
     }
 }
