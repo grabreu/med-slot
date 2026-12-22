@@ -13,6 +13,14 @@ resource "azurerm_user_assigned_identity" "worker" {
   tags = local.tags
 }
 
+resource "azurerm_role_assignment" "worker_subscribers" {
+  principal_id   = azurerm_user_assigned_identity.worker.principal_id
+  principal_type = "ServicePrincipal"
+
+  role_definition_name = "Key Vault Secrets User"
+  scope                = "${data.azurerm_key_vault.cloud.id}/secrets/${var.workload}-subscribers"
+}
+
 resource "azurerm_role_assignment" "worker_blumenau_sus_base_url" {
   principal_id   = azurerm_user_assigned_identity.worker.principal_id
   principal_type = "ServicePrincipal"
@@ -59,6 +67,12 @@ resource "azurerm_container_app_job" "worker" {
   }
 
   secret {
+    name                = "subscribers"
+    key_vault_secret_id = "${data.azurerm_key_vault.cloud.vault_uri}secrets/${var.workload}-subscribers"
+    identity            = azurerm_user_assigned_identity.worker.id
+  }
+
+  secret {
     name                = "blumenau-sus-base-url"
     key_vault_secret_id = "${data.azurerm_key_vault.cloud.vault_uri}secrets/${var.workload}-blumenau-sus-base-url"
     identity            = azurerm_user_assigned_identity.worker.id
@@ -84,6 +98,11 @@ resource "azurerm_container_app_job" "worker" {
       memory = "0.5Gi"
 
       env {
+        name        = "Subscribers"
+        secret_name = "subscribers"
+      }
+
+      env {
         name        = "BlumenauSus__BaseUrl"
         secret_name = "blumenau-sus-base-url"
       }
@@ -107,6 +126,7 @@ resource "azurerm_container_app_job" "worker" {
   tags = local.tags
 
   depends_on = [
+    azurerm_role_assignment.worker_subscribers,
     azurerm_role_assignment.worker_blumenau_sus_base_url,
     azurerm_role_assignment.worker_blumenau_sus_client_id,
     azurerm_role_assignment.worker_blumenau_sus_email_domain,
