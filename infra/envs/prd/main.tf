@@ -45,6 +45,14 @@ resource "azurerm_role_assignment" "worker_blumenau_sus_email_domain" {
   scope                = "${data.azurerm_key_vault.cloud.id}/secrets/${var.workload}-blumenau-sus-email-domain"
 }
 
+resource "azurerm_role_assignment" "worker_telegram_bot_token" {
+  principal_id   = azurerm_user_assigned_identity.worker.principal_id
+  principal_type = "ServicePrincipal"
+
+  role_definition_name = "Key Vault Secrets User"
+  scope                = "${data.azurerm_key_vault.cloud.id}/secrets/${var.workload}-telegram-bot-token"
+}
+
 resource "azurerm_container_app_job" "worker" {
   name                         = "caj-${var.workload}-worker-${local.suffix}"
   location                     = azurerm_resource_group.app.location
@@ -90,6 +98,12 @@ resource "azurerm_container_app_job" "worker" {
     identity            = azurerm_user_assigned_identity.worker.id
   }
 
+  secret {
+    name                = "telegram-bot-token"
+    key_vault_secret_id = "${data.azurerm_key_vault.cloud.vault_uri}secrets/${var.workload}-telegram-bot-token"
+    identity            = azurerm_user_assigned_identity.worker.id
+  }
+
   template {
     container {
       name   = "worker"
@@ -116,6 +130,11 @@ resource "azurerm_container_app_job" "worker" {
         name        = "BlumenauSus__EmailDomain"
         secret_name = "blumenau-sus-email-domain"
       }
+
+      env {
+        name        = "Telegram__BotToken"
+        secret_name = "telegram-bot-token"
+      }
     }
   }
 
@@ -130,6 +149,7 @@ resource "azurerm_container_app_job" "worker" {
     azurerm_role_assignment.worker_blumenau_sus_base_url,
     azurerm_role_assignment.worker_blumenau_sus_client_id,
     azurerm_role_assignment.worker_blumenau_sus_email_domain,
+    azurerm_role_assignment.worker_telegram_bot_token,
   ]
 }
 
