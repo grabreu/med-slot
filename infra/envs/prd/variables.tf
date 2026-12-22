@@ -13,3 +13,8 @@ variable "location" {
 variable "location_short" {
   type = string
 }
+
+variable "worker_cron" {
+  type        = string
+  description = "Cron expression, in UTC."
+}
