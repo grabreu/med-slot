@@ -140,13 +140,13 @@ resource "azurerm_container_app_job" "worker" {
       memory = "0.5Gi"
 
       env {
-        name  = "ConnectionStrings__Storage"
-        value = azurerm_storage_account.app.primary_table_endpoint
+        name  = "AZURE_CLIENT_ID"
+        value = azurerm_user_assigned_identity.worker.client_id
       }
 
       env {
-        name  = "AZURE_CLIENT_ID"
-        value = azurerm_user_assigned_identity.worker.client_id
+        name  = "ConnectionStrings__Storage"
+        value = azurerm_storage_account.app.primary_table_endpoint
       }
 
       env {
