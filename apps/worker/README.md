@@ -8,10 +8,11 @@ Once, with a subscribers JSON file kept outside the repository (format in the [s
 
 ```powershell
 dotnet tool restore
+@{ Subscribers = Get-Content (Read-Host 'Path to the JSON file') | Out-String } | ConvertTo-Json | dotnet user-secrets set --project src/MedSlot.Worker
 dotnet user-secrets set "BlumenauSus:BaseUrl" (Read-Host 'Base URL, ending with /') --project src/MedSlot.Worker
 dotnet user-secrets set "BlumenauSus:ClientId" (Read-Host 'Client id') --project src/MedSlot.Worker
 dotnet user-secrets set "BlumenauSus:EmailDomain" (Read-Host 'E-mail domain') --project src/MedSlot.Worker
-@{ Subscribers = Get-Content (Read-Host 'Path to the JSON file') | Out-String } | ConvertTo-Json | dotnet user-secrets set --project src/MedSlot.Worker
+dotnet user-secrets set "Telegram:BotToken" (Read-Host 'Bot token') --project src/MedSlot.Worker
 ```
 
 Then:
@@ -20,7 +21,7 @@ Then:
 dotnet run --project src/MedSlot.Worker
 ```
 
-The run calls the real public health system for every active subscriber.
+The run calls the real public health system for every active subscriber, and sends a Telegram message to those with an opening.
 
 ## Commands
 

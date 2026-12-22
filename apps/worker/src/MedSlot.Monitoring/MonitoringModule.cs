@@ -38,7 +38,8 @@ public static class MonitoringModule
         services
             .AddOptions<BlumenauSusOptions>()
             .BindConfiguration(BlumenauSusOptions.SectionName)
-            .ValidateDataAnnotations();
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
 
         services
             .AddHttpClient<ISusSchedule, BlumenauSusSchedule>((sp, http) =>

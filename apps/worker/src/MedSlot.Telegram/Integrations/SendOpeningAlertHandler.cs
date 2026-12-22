@@ -4,14 +4,16 @@ using Microsoft.Extensions.Logging;
 
 namespace MedSlot.Telegram.Integrations;
 
-public sealed partial class SendOpeningAlertHandler(ILogger<SendOpeningAlertHandler> logger)
+public sealed partial class SendOpeningAlertHandler(ITelegramSender sender, ILogger<SendOpeningAlertHandler> logger)
     : INotificationHandler<OpeningFoundEvent>
 {
-    public ValueTask Handle(OpeningFoundEvent notification, CancellationToken cancellationToken)
-    {
-        LogOpeningFound(notification.SubscriberId);
+    private const string Text = "Abriu vaga de consulta médica! Entre no aplicativo para marcar.";
 
-        return ValueTask.CompletedTask;
+    public async ValueTask Handle(OpeningFoundEvent notification, CancellationToken cancellationToken)
+    {
+        await sender.SendAsync(notification.TelegramChatId, Text, cancellationToken);
+
+        LogOpeningFound(notification.SubscriberId);
     }
 
     [LoggerMessage(

@@ -14,7 +14,6 @@ Docs: [`adr`](docs/adr), [`runbooks`](docs/runbooks).
 flowchart LR
   cron((Every 15 min<br/>08:00 to 23:45 BRT)) --> worker[Worker<br/>.NET<br/>Azure Container Apps Job]
   worker -->|checks for open slots| health[Public health<br/>system]
-  worker -.-> state[(Table Storage)]
   worker -.->|alert| telegram[Telegram]
   ci[GitHub Actions] -->|image| ghcr[(GHCR)]
   ghcr --> worker
