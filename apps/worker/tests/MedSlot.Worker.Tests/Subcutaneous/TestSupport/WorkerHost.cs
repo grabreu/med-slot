@@ -11,13 +11,14 @@ namespace MedSlot.Worker.Tests.Subcutaneous.TestSupport;
 
 public static class WorkerHost
 {
-    public static IHost Create(Subscriber subscriber, ISusSchedule schedule, ITelegramSender sender)
+    public static IHost Create(AzuriteFixture azurite, Subscriber subscriber, ISusSchedule schedule, ITelegramSender sender)
     {
-        var builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
+        var builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings { EnvironmentName = Environments.Development });
 
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["Subscribers"] = JsonSerializer.Serialize(new[] { subscriber }),
+            ["ConnectionStrings:Storage"] = azurite.ConnectionString,
         });
 
         builder.Services.AddLogging();

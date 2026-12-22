@@ -1,6 +1,6 @@
 # Worker
 
-Requires the .NET 11 SDK and Docker. Run the commands from `apps/worker`.
+Requires the .NET 11 SDK, Docker and the Azure CLI. Run the commands from `apps/worker`.
 
 ## Run
 
@@ -18,10 +18,12 @@ dotnet user-secrets set "Telegram:BotToken" (Read-Host 'Bot token') --project sr
 Then:
 
 ```powershell
+docker compose up --detach --wait
+az storage table create --name sentalerts --connection-string "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;TableEndpoint=http://127.0.0.1:10002/devstoreaccount1;"
 dotnet run --project src/MedSlot.Worker
 ```
 
-The run calls the real public health system for every active subscriber, and sends a Telegram message to those with an opening.
+The run calls the real public health system for every active subscriber, and sends a Telegram message to those with a new opening. A subscriber is alerted again only after the opening is gone and comes back.
 
 ## Commands
 

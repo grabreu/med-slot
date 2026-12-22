@@ -2,6 +2,7 @@ using Desfecho;
 using Mediator;
 using MedSlot.Monitoring.Contracts.Events;
 using MedSlot.Monitoring.Schedule;
+using MedSlot.Monitoring.SentAlerts;
 using MedSlot.Monitoring.Subscribers;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -13,6 +14,7 @@ public sealed record CheckOpeningsCommand : ICommand<Result>;
 public sealed partial class CheckOpeningsHandler(
     IOptions<List<Subscriber>> subscribers,
     ISusSchedule schedule,
+    ISentAlertStore sentAlerts,
     IPublisher publisher,
     ILogger<CheckOpeningsHandler> logger) : ICommandHandler<CheckOpeningsCommand, Result>
 {
@@ -29,10 +31,18 @@ public sealed partial class CheckOpeningsHandler(
         {
             try
             {
-                if (await schedule.HasOpeningAsync(subscriber.Cpf, subscriber.BirthDate, cancellationToken))
+                var hasOpening = await schedule.HasOpeningAsync(subscriber.Cpf, subscriber.BirthDate, cancellationToken);
+                var wasSent = await sentAlerts.WasSentAsync(subscriber.Id, cancellationToken);
+
+                if (hasOpening && !wasSent)
                 {
                     await publisher.Publish(new OpeningFoundEvent(subscriber.Id, subscriber.TelegramChatId), cancellationToken);
+                    await sentAlerts.MarkAsSentAsync(subscriber.Id, cancellationToken);
                     alerted++;
+                }
+                else if (!hasOpening && wasSent)
+                {
+                    await sentAlerts.ClearAsync(subscriber.Id, cancellationToken);
                 }
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
