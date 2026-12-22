@@ -1,6 +1,6 @@
 using Mediator;
-using MedSlot.Appointments;
-using MedSlot.Appointments.Features;
+using MedSlot.Monitoring;
+using MedSlot.Monitoring.Features;
 using MedSlot.Telegram;
 using Serilog;
 
@@ -15,11 +15,18 @@ builder.Services.AddMediator(options =>
     options.ServiceLifetime = ServiceLifetime.Scoped;
 });
 
-builder.Services.AddAppointmentsModule();
+builder.Services.AddMonitoringModule();
 builder.Services.AddTelegramModule();
 
 using var host = builder.Build();
-await using var scope = host.Services.CreateAsyncScope();
 
+var cancellationToken = host.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping;
+
+using var scope = host.Services.CreateScope();
 var sender = scope.ServiceProvider.GetRequiredService<ISender>();
-await sender.Send(new CheckAppointmentsCommand());
+var result = await sender.Send(new CheckOpeningsCommand(), cancellationToken);
+
+if (result.IsError)
+{
+    Environment.ExitCode = 1;
+}
