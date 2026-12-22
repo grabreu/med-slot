@@ -17,8 +17,8 @@ public static class WorkerHost
 
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
-            ["Subscribers"] = JsonSerializer.Serialize(new[] { subscriber }),
             ["ConnectionStrings:Storage"] = azurite.ConnectionString,
+            ["Subscribers"] = JsonSerializer.Serialize(new[] { subscriber }),
         });
 
         builder.Services.AddLogging();

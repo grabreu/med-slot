@@ -13,6 +13,34 @@ resource "azurerm_user_assigned_identity" "worker" {
   tags = local.tags
 }
 
+resource "azurerm_storage_account" "app" {
+  name                = "st${replace(var.workload, "-", "")}${var.env}${var.location_short}"
+  resource_group_name = azurerm_resource_group.app.name
+  location            = azurerm_resource_group.app.location
+
+  account_tier             = "Standard"
+  account_replication_type = "LRS"
+
+  min_tls_version                 = "TLS1_2"
+  shared_access_key_enabled       = false
+  allow_nested_items_to_be_public = false
+
+  tags = local.tags
+}
+
+resource "azurerm_storage_table" "sent_alerts" {
+  name               = "sentalerts"
+  storage_account_id = azurerm_storage_account.app.id
+}
+
+resource "azurerm_role_assignment" "worker_sent_alerts" {
+  principal_id   = azurerm_user_assigned_identity.worker.principal_id
+  principal_type = "ServicePrincipal"
+
+  role_definition_name = "Storage Table Data Contributor"
+  scope                = azurerm_storage_table.sent_alerts.id
+}
+
 resource "azurerm_role_assignment" "worker_subscribers" {
   principal_id   = azurerm_user_assigned_identity.worker.principal_id
   principal_type = "ServicePrincipal"
@@ -51,34 +79,6 @@ resource "azurerm_role_assignment" "worker_telegram_bot_token" {
 
   role_definition_name = "Key Vault Secrets User"
   scope                = "${data.azurerm_key_vault.cloud.id}/secrets/${var.workload}-telegram-bot-token"
-}
-
-resource "azurerm_storage_account" "app" {
-  name                = "st${replace(var.workload, "-", "")}${var.env}${var.location_short}"
-  resource_group_name = azurerm_resource_group.app.name
-  location            = azurerm_resource_group.app.location
-
-  account_tier             = "Standard"
-  account_replication_type = "LRS"
-
-  min_tls_version                 = "TLS1_2"
-  shared_access_key_enabled       = false
-  allow_nested_items_to_be_public = false
-
-  tags = local.tags
-}
-
-resource "azurerm_storage_table" "sent_alerts" {
-  name               = "sentalerts"
-  storage_account_id = azurerm_storage_account.app.id
-}
-
-resource "azurerm_role_assignment" "worker_sent_alerts" {
-  principal_id   = azurerm_user_assigned_identity.worker.principal_id
-  principal_type = "ServicePrincipal"
-
-  role_definition_name = "Storage Table Data Contributor"
-  scope                = azurerm_storage_table.sent_alerts.id
 }
 
 resource "azurerm_container_app_job" "worker" {
@@ -140,6 +140,16 @@ resource "azurerm_container_app_job" "worker" {
       memory = "0.5Gi"
 
       env {
+        name  = "ConnectionStrings__Storage"
+        value = azurerm_storage_account.app.primary_table_endpoint
+      }
+
+      env {
+        name  = "AZURE_CLIENT_ID"
+        value = azurerm_user_assigned_identity.worker.client_id
+      }
+
+      env {
         name        = "Subscribers"
         secret_name = "subscribers"
       }
@@ -163,16 +173,6 @@ resource "azurerm_container_app_job" "worker" {
         name        = "Telegram__BotToken"
         secret_name = "telegram-bot-token"
       }
-
-      env {
-        name  = "AZURE_CLIENT_ID"
-        value = azurerm_user_assigned_identity.worker.client_id
-      }
-
-      env {
-        name  = "ConnectionStrings__Storage"
-        value = azurerm_storage_account.app.primary_table_endpoint
-      }
     }
   }
 
@@ -183,12 +183,12 @@ resource "azurerm_container_app_job" "worker" {
   tags = local.tags
 
   depends_on = [
+    azurerm_role_assignment.worker_sent_alerts,
     azurerm_role_assignment.worker_subscribers,
     azurerm_role_assignment.worker_blumenau_sus_base_url,
     azurerm_role_assignment.worker_blumenau_sus_client_id,
     azurerm_role_assignment.worker_blumenau_sus_email_domain,
     azurerm_role_assignment.worker_telegram_bot_token,
-    azurerm_role_assignment.worker_sent_alerts,
   ]
 }
 

@@ -16,11 +16,25 @@ public static class MonitoringModule
 {
     public static IServiceCollection AddMonitoringModule(this IServiceCollection services)
     {
+        services.AddSentAlerts();
         services.AddSubscribers();
         services.AddSus();
-        services.AddSentAlerts();
 
         return services;
+    }
+
+    private static void AddSentAlerts(this IServiceCollection services)
+    {
+        services.AddSingleton<ISentAlertStore>(sp =>
+        {
+            var connectionString = sp.GetRequiredService<IConfiguration>().GetConnectionString("Storage")!;
+
+            var table = sp.GetRequiredService<IHostEnvironment>().IsDevelopment()
+                ? new TableClient(connectionString, TableSentAlertStore.TableName)
+                : new TableClient(new Uri(connectionString), TableSentAlertStore.TableName, new DefaultAzureCredential());
+
+            return new TableSentAlertStore(table);
+        });
     }
 
     private static void AddSubscribers(this IServiceCollection services)
@@ -59,19 +73,5 @@ public static class MonitoringModule
                 options.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(60);
                 options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(90);
             });
-    }
-
-    private static void AddSentAlerts(this IServiceCollection services)
-    {
-        services.AddSingleton<ISentAlertStore>(sp =>
-        {
-            var connectionString = sp.GetRequiredService<IConfiguration>().GetConnectionString("Storage")!;
-
-            var table = sp.GetRequiredService<IHostEnvironment>().IsDevelopment()
-                ? new TableClient(connectionString, TableSentAlertStore.TableName)
-                : new TableClient(new Uri(connectionString), TableSentAlertStore.TableName, new DefaultAzureCredential());
-
-            return new TableSentAlertStore(table);
-        });
     }
 }
